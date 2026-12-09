@@ -102,7 +102,12 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Start */
 .hero { text-align: center; padding-block: 0.6rem 0.2rem; }
 .hero h1 { margin: 0.6rem 0 0.5rem; font-size: clamp(1.8rem, 6vw, 2.9rem); line-height: 1.1; font-weight: 900; letter-spacing: -0.03em; text-wrap: balance; }
-.grad { -webkit-box-decoration-break: clone; box-decoration-break: clone; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* The headline's gradient sits over drifting pink and yellow blobs, so in light mode it uses deep
+   colors that stay readable on any of them; dark mode uses light pink to lavender (yellow vanished on the yellow blob). (light-dark() only
+   takes colors, so the gradient is built from two color variables.) */
+.grad {
+  --g1: light-dark(#a3004f, #ff7ab4); --g2: light-dark(#5b21b6, #cbbcff);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(100deg, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lede { margin: 0 auto; max-inline-size: 34rem; font-size: 1.08rem; color: var(--muted); text-wrap: pretty; }
 
 .eq { display: inline-flex; align-items: flex-end; gap: 5px; block-size: 46px; }
