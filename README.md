@@ -57,3 +57,11 @@ site) as a git submodule at `static/playlist`, so **everything in this repo is p
 at `https://mco.dev/playlist/...`.
 
 Not affiliated with Spotify.
+
+## License
+
+Code by Marc Cohen is licensed under the [Apache License 2.0](LICENSE). If you
+redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the
+license requires. I'd also appreciate a credit in your README and on any website or app
+you make from it, such as: *Based on [Playlist](https://github.com/mco-gh/playlist) by Marc Cohen.*
+Third-party code and data keep their own licenses, as noted above and in `vendor/`.
