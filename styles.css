@@ -56,13 +56,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em
 }
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; }
 .logo { inline-size: 2rem; block-size: 2rem; }
-/* On its own frosted panel in plain ink: pink text and the red heart vanish on the pink blob behind. */
-.credit {
-  margin: 0.3rem 0 0 2.5rem; padding: 0.35rem 0.7rem; inline-size: fit-content; border-radius: 12px;
-  background: light-dark(rgb(255 255 255 / 0.8), rgb(46 32 74 / 0.8)); backdrop-filter: blur(8px);
-  font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: var(--ink);
-}
-.credit a { color: inherit; font-weight: 700; text-decoration: none; }
+/* Plain ink, not the pink accent: this sits right on the pink blob. The heart gets a white outline for the same reason. */
+.credit { margin: 0; padding-inline-start: 2.5rem; font-size: 0.75rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.heart { display: inline-block; filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff); margin-inline: 0.1em; }
+.credit a { color: inherit; font-weight: 800; text-decoration: none; }
 .credit a:hover { text-decoration: underline; }
 .apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
