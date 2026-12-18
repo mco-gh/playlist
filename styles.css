@@ -178,9 +178,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   color: #fff; background: var(--grad-cool); box-shadow: 0 6px 16px -6px var(--blue); transition: scale 0.12s;
 }
 .step-btn:active { scale: 0.88; }
+/* app.js sets --digits, so the box always fits its number; on narrow screens long numbers shrink to fit between the buttons. */
 #n {
-  inline-size: 3.4ch; field-sizing: content; min-inline-size: 2.2ch; max-inline-size: 5ch; border: 0; background: none; text-align: center;
-  font-size: clamp(4.2rem, 18vw, 6.5rem); font-weight: 900; line-height: 1; letter-spacing: -0.04em;
+  --digits: 2; inline-size: calc(max(var(--digits), 2) * 1ch + 0.2em); flex: none; font-variant-numeric: tabular-nums; border: 0; background: none; text-align: center;
+  font-size: min(clamp(4.2rem, 18vw, 6.5rem), (100vw - 13rem) / (var(--digits) * 0.66 + 0.2)); font-weight: 900; line-height: 1; letter-spacing: -0.04em;
   background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; caret-color: var(--pink);
   appearance: textfield; -moz-appearance: textfield; padding: 0 0.05em; border-radius: 16px;
 }

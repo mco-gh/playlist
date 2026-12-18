@@ -157,10 +157,14 @@ function drawChart() {
   $('area-on').setAttribute('d', d);
 }
 
+// Size the big number's box to what's in it.
+const fitN = () => $('n').style.setProperty('--digits', Math.max(1, $('n').value.length));
+
 function renderN({ fromSlider = false, pop = false } = {}) {
   const n = currentN();
   const input = $('n');
   if (document.activeElement !== input || fromSlider) input.value = n;
+  fitN();
   if (pop) { input.classList.remove('pop'); void input.offsetWidth; input.classList.add('pop'); }
   const t = tFromN(n);
   if (!fromSlider) $('slider').value = Math.round(t * 1000);
@@ -234,8 +238,8 @@ function setN(n, opts) {
 }
 
 $('slider').addEventListener('input', (e) => setN(nFromT(e.target.value / 1000), { fromSlider: true }));
-$('n').addEventListener('input', (e) => { if (e.target.value !== '') setN(e.target.value); });
-$('n').addEventListener('blur', (e) => { e.target.value = currentN(); });
+$('n').addEventListener('input', (e) => { fitN(); if (e.target.value !== '') setN(e.target.value); });
+$('n').addEventListener('blur', (e) => { e.target.value = currentN(); fitN(); });
 $('n').addEventListener('focus', (e) => e.target.select());
 $('n-down').addEventListener('click', () => setN(currentN() - 1, { pop: true }));
 $('n-up').addEventListener('click', () => setN(currentN() + 1, { pop: true }));
