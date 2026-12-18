@@ -94,12 +94,17 @@
 
       <div class="stats" id="stats">
         <div class="stat s1"><b id="st-plays">0</b><span>plays</span></div>
-        <div class="stat s2"><b id="st-songs">0</b><span>different songs</span></div>
+        <div class="stat s2"><b id="st-songs">0</b><span id="st-songs-label">different songs</span></div>
         <div class="stat s3"><b id="st-hours">0</b><span>hours listened</span></div>
         <div class="stat s4"><b id="st-since">–</b><span>listening since</span></div>
       </div>
 
       <div class="card picker">
+        <div class="segmented" id="mode" role="radiogroup" aria-label="Count plays by">
+          <label><input type="radio" name="mode" value="song" checked><span>Songs</span></label>
+          <label><input type="radio" name="mode" value="album"><span>Albums</span></label>
+          <label><input type="radio" name="mode" value="artist"><span>Artists</span></label>
+        </div>
         <p class="picker-label" id="picker-label">Songs I’ve played at least</p>
         <div class="stepper">
           <button type="button" class="step-btn" id="n-down" aria-label="One fewer play">−</button>
@@ -134,7 +139,7 @@
       </div>
 
       <div class="list-head">
-        <h2>The playlist</h2>
+        <h2 id="list-h">The playlist</h2>
         <span id="list-note"></span>
       </div>
       <ol class="songs" id="songs"></ol>
@@ -278,6 +283,7 @@
       <section>
         <h3>What it does</h3>
         <p>You pick a number, N. Playlist counts how many times you’ve played every song in your Spotify history and makes a playlist of the ones you’ve played N times or more, most-played first.</p>
+        <p>Switch to Albums or Artists to count those instead. A play of any song counts for its album and its artist, and the playlist is then every song you’ve played from the ones that reach N. Spotify’s file names only the album’s main artist, so guest appearances count for them.</p>
       </section>
       <section>
         <h3>Why it needs a download</h3>
@@ -287,7 +293,7 @@
         <h3>Privacy</h3>
         <p>Playlist has no server, no accounts and no analytics. Everything runs in this browser:</p>
         <ul>
-          <li><b>Your history file</b> is read on your device and never uploaded. Only a tally (song, artist, play count) is kept, in this browser’s storage, so you don’t have to load it again.</li>
+          <li><b>Your history file</b> is read on your device and never uploaded. Only a tally (song, artist, album, play count) is kept, in this browser’s storage, so you don’t have to load it again.</li>
           <li><b>Your Spotify Client ID and sign-in</b> are kept in this browser’s storage and sent only to Spotify.</li>
           <li>The <b>only time anything leaves your device</b> is when you press “Create playlist”: the playlist’s name and the list of songs go straight from your browser to Spotify.</li>
           <li>“Forget everything” in Settings erases all of it.</li>

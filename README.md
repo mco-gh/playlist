@@ -17,6 +17,9 @@ sample data).
 2. **Pick N.** A slider and stepper over a chart of how many songs clear each bar.
    Settings choose whether a play needs 30 seconds (how Spotify counts a stream) and
    whether versions of a song on different albums add up.
+   A Songs / Albums / Artists switch (Songs by default) counts albums or artists instead;
+   each keeps its own N, and the playlist is then every song you've played from the ones
+   that reach it, without repeats.
 3. **Make the playlist.** Either "Copy song links" (paste into a playlist in Spotify's
    desktop app; no sign-in), or create it directly: you sign in to Spotify with
    Authorization Code + PKCE using **your own** Spotify developer Client ID (the app

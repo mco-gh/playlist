@@ -170,7 +170,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 @media (max-width: 34rem) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
 .picker { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; padding-block: 1.6rem; }
-.picker-label, .picker-unit { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--muted); }
+#mode { inline-size: min(100%, 21rem); margin-block-end: 0.8rem; }
+.picker-label, .picker-unit { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--muted); text-wrap: balance; }
 .stepper { display: flex; align-items: center; gap: 0.7rem; }
 .step-btn {
   inline-size: 3.1rem; block-size: 3.1rem; border-radius: 50%; border: 0; font-size: 1.9rem; font-weight: 900; line-height: 1;
@@ -280,5 +281,6 @@ progress::-moz-progress-bar { background: var(--pink); }
 .segmented input:checked + span { background: var(--card-solid); color: var(--ink); box-shadow: 0 2px 8px -3px rgb(0 0 0 / 0.3); }
 .segmented input:focus-visible + span { outline: 3px solid var(--violet); }
 .prose h3 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 900; }
+.prose p + p { margin-block-start: 0.5rem; }
 .prose ul { padding-inline-start: 1.2rem; margin-block-start: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; }
 .load-error { padding: 2rem; text-align: center; }

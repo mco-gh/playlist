@@ -21,11 +21,13 @@ export function sampleHistory() {
   const rand = rng(1979);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const artists = Array.from({ length: 90 }, () => (rand() < 0.5 ? `The ${pick(ADJ)} ${pick(NOUN)}` : `${pick(ADJ)} ${pick(NOUN)}`));
+  const albums = artists.map(() => Array.from({ length: 2 + Math.floor(rand() * 5) }, () => `${pick(ADJ)} ${pick(NOUN)}`));
   const tracks = [];
   const names = new Set();
   const meta = { files: 0, plays: 0, ms: 0, from: '2014-03-02T10:00:00Z', to: '2026-11-30T21:00:00Z', skippedPodcasts: 0, demo: true };
   for (let i = 0; i < 2400; i++) {
-    const artist = artists[Math.floor(rand() ** 1.8 * artists.length)];
+    const who = Math.floor(rand() ** 1.8 * artists.length);
+    const artist = artists[who];
     const name = `${pick(SONG_A)} ${pick(SONG_B)}`;
     if (names.has(name + artist)) continue;
     names.add(name + artist);
@@ -35,7 +37,7 @@ export function sampleHistory() {
     const ms = full * (150_000 + rand() * 120_000);
     const year = 2014 + Math.floor(rand() * 13);
     tracks.push({
-      uri: `demo:${i}`, name, artist, album: `${pick(ADJ)} ${pick(NOUN)}`,
+      uri: `demo:${i}`, name, artist, album: pick(albums[who]),
       full, all, ms, first: `${year}-01-01T00:00:00Z`, last: `${Math.min(2026, year + Math.floor(rand() * 6))}-06-01T00:00:00Z`,
     });
     meta.plays += all;

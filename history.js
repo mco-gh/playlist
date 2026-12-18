@@ -1,5 +1,5 @@
 // Reads Spotify's "Extended streaming history" export (a ZIP of JSON files, or the
-// JSON files themselves) entirely in the browser, and tallies plays per song.
+// JSON files themselves) entirely in the browser, and tallies plays per song, album or artist.
 
 // ───────── ZIP (just enough: stored and deflated entries, no ZIP64) ─────────
 const u16 = (v, o) => v.getUint16(o, true);
@@ -44,6 +44,7 @@ async function zipEntries(file) {
 }
 
 // ───────── Reading ─────────
+const UNKNOWN_ARTIST = 'Unknown artist';
 const baseName = (path) => path.split('/').pop();
 const isJson = (name) => /\.json$/i.test(name) && !baseName(name).startsWith('.');
 
@@ -96,7 +97,7 @@ export async function readFiles(files, onProgress = () => {}) {
         t = {
           uri,
           name: row.master_metadata_track_name || 'Unknown song',
-          artist: row.master_metadata_album_artist_name || 'Unknown artist',
+          artist: row.master_metadata_album_artist_name || UNKNOWN_ARTIST,
           album: row.master_metadata_album_album_name || '',
           full: 0, all: 0, ms: 0, first: ts, last: ts,
         };
@@ -127,7 +128,8 @@ export async function readFiles(files, onProgress = () => {}) {
 }
 
 // ───────── Tallying ─────────
-const keyOf = (t) => `${t.name}\u0000${t.artist}`.toLowerCase();
+/** Two versions of a song share this key. */
+export const keyOf = (t) => `${t.name}\u0000${t.artist}`.toLowerCase();
 
 /**
  * Turn the stored per-track counts into the list the page shows, most played first.
@@ -163,13 +165,39 @@ export function tally(tracks, { full = true, merge = true } = {}) {
   return songs;
 }
 
-/** How many songs (sorted most-played first) have at least n plays. */
-export function countAtLeast(songs, n) {
+/**
+ * The same, but per album or per artist. Each entry also carries `songs`: the songs you've
+ * played from it, tallied as above. Plays Spotify didn't name an album or artist for are left out.
+ * (The export only names the album's artist, so a guest's songs count for the main artist.)
+ */
+export function tallyGroups(tracks, by, options = {}) {
+  const groups = new Map();
+  for (const t of tracks) {
+    if (t.artist === UNKNOWN_ARTIST || (by === 'album' && !t.album)) continue;
+    const key = (by === 'album' ? `${t.album}\u0000${t.artist}` : t.artist).toLowerCase();
+    const g = groups.get(key);
+    if (g) g.tracks.push(t);
+    else groups.set(key, { name: by === 'album' ? t.album : t.artist, artist: t.artist, tracks: [t] });
+  }
+  const entries = [];
+  for (const { name, artist, tracks: own } of groups.values()) {
+    const songs = tally(own, options);
+    if (!songs.length) continue;
+    let plays = 0;
+    let ms = 0;
+    for (const s of songs) { plays += s.plays; ms += s.ms; }
+    entries.push({ name, artist, plays, ms, songs });
+  }
+  return entries.sort((a, b) => b.plays - a.plays || a.name.localeCompare(b.name));
+}
+
+/** How many entries (sorted most-played first) have at least n plays. */
+export function countAtLeast(entries, n) {
   let lo = 0;
-  let hi = songs.length;
+  let hi = entries.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (songs[mid].plays >= n) lo = mid + 1; else hi = mid;
+    if (entries[mid].plays >= n) lo = mid + 1; else hi = mid;
   }
   return lo;
 }

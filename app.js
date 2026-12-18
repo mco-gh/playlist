@@ -1,8 +1,9 @@
-// Playlist: pick N, get a playlist of every song you've played N times or more.
+// Playlist: pick N, get a playlist of every song you've played N times or more
+// (or the songs from every album or artist you've played that often).
 // Everything happens in this browser; see store.js for what is kept and where.
 
 import { KEYS, read, write, saveHistory, loadHistory, clearHistory, forgetEverything } from './store.js';
-import { readFiles, tally, countAtLeast } from './history.js';
+import { readFiles, tally, tallyGroups, keyOf, countAtLeast } from './history.js';
 import { sampleHistory } from './demo.js';
 import * as spotify from './spotify.js';
 import { burst } from './confetti.js';
@@ -12,13 +13,53 @@ const fmt = (n) => Math.round(n).toLocaleString();
 const COLORS = ['#ff3d8b', '#ff8a3d', '#ffd23f', '#17c3b2', '#3d9bff', '#7b5cff'];
 const FIRST_ROWS = 200;
 
-const settings = { n: 10, full: true, merge: true, ...read(KEYS.settings, {}) };
+// What gets counted: the words each mode uses, and roughly how many entries to start with.
+const MODES = {
+  song: {
+    one: 'song', many: 'songs', start: 100,
+    label: 'Songs I’ve played at least', heading: 'The playlist',
+    title: (n) => `Played ${n}+ times`,
+    about: (n) => `Every song I’ve played ${n} or more times`,
+    done: (n) => `you’ve played ${n} or more times`,
+  },
+  album: {
+    one: 'album', many: 'albums', start: 25,
+    label: 'Albums I’ve played songs from at least', heading: 'The albums',
+    title: (n) => `Albums played ${n}+ times`,
+    about: (n) => `Songs from every album I’ve played ${n} or more times`,
+    done: (n) => `from albums you’ve played ${n} or more times`,
+  },
+  artist: {
+    one: 'artist', many: 'artists', start: 25,
+    label: 'Artists I’ve played at least', heading: 'The artists',
+    title: (n) => `Artists played ${n}+ times`,
+    about: (n) => `Songs by every artist I’ve played ${n} or more times`,
+    done: (n) => `by artists you’ve played ${n} or more times`,
+  },
+};
+
+// Each mode keeps its own N, because artists rack up far more plays than songs do.
+// null means "not picked yet": the mode starts at defaultN().
+const DEFAULTS = () => ({ mode: 'song', ns: { song: 10, album: null, artist: null }, full: true, merge: true });
+const settings = DEFAULTS();
+{
+  const { n, ns, ...rest } = read(KEYS.settings, {}); // n: from before there were modes
+  Object.assign(settings, rest);
+  Object.assign(settings.ns, n && { song: n }, ns);
+  if (!Object.hasOwn(MODES, settings.mode)) settings.mode = 'song';
+}
+const mode = () => MODES[settings.mode];
+const currentN = () => settings.ns[settings.mode];
+const count = (k, { one, many } = MODES.song) => `${fmt(k)} ${k === 1 ? one : many}`;
 const saveSettings = () => write(KEYS.settings, settings);
 
 let history = null;   // { tracks, meta } as read from the files (or the sample)
-let songs = [];       // tallied, most played first
-let sumMs = [];       // sumMs[k] = listening time of the top k songs
+let entries = [];     // the songs, albums or artists, tallied, most played first
+let queue = [];       // every song in playlist order: entry by entry, most played first
+let queueEnd = [];    // queueEnd[k] = how many songs the top k entries put in the playlist
+let sumMs = [];       // sumMs[k] = listening time of the top k entries
 let sumPlays = [];
+let allPlays = 0;     // every counted play, including ones with no album or artist name
 let maxPlays = 1;
 let shown = FIRST_ROWS;
 
@@ -27,7 +68,8 @@ const CURVE = 2.5;
 const nFromT = (t) => Math.round(1 + (maxPlays - 1) * t ** CURVE);
 const tFromN = (n) => (maxPlays <= 1 ? 0 : ((n - 1) / (maxPlays - 1)) ** (1 / CURVE));
 const clampN = (n) => Math.min(maxPlays, Math.max(1, Math.round(Number(n)) || 1));
-const chosen = () => countAtLeast(songs, settings.n);
+const chosen = () => countAtLeast(entries, currentN());
+const chosenSongs = () => queue.slice(0, queueEnd[chosen()]);
 
 // ───────── Screens ─────────
 function showStart() {
@@ -39,10 +81,8 @@ function showStart() {
 
 function useHistory(h, { fresh = false } = {}) {
   history = h;
+  if (fresh) settings.ns = { song: null, album: null, artist: null };
   retally();
-  if (fresh) settings.n = defaultN();
-  settings.n = clampN(settings.n);
-  saveSettings();
   $('start').hidden = true;
   $('work').hidden = false;
   $('demo-banner').hidden = !h.meta.demo;
@@ -54,25 +94,49 @@ function useHistory(h, { fresh = false } = {}) {
 }
 
 function retally() {
-  songs = tally(history.tracks, settings);
-  maxPlays = songs[0]?.plays ?? 1;
+  const bySong = settings.mode === 'song';
+  entries = bySong ? tally(history.tracks, settings) : tallyGroups(history.tracks, settings.mode, settings);
+  maxPlays = entries[0]?.plays ?? 1;
+  allPlays = 0;
+  for (const t of history.tracks) allPlays += settings.full ? t.full : t.all;
   sumMs = [0];
   sumPlays = [0];
-  for (const s of songs) {
-    sumMs.push(sumMs.at(-1) + s.ms);
-    sumPlays.push(sumPlays.at(-1) + s.plays);
-  }
+  queue = bySong ? entries : [];
+  queueEnd = [0];
+  const queued = new Set();
+  entries.forEach((e, i) => {
+    sumMs.push(sumMs.at(-1) + e.ms);
+    sumPlays.push(sumPlays.at(-1) + e.plays);
+    if (bySong) { queueEnd.push(i + 1); return; }
+    for (const s of e.songs) {
+      // A song on two chosen albums goes in once, when versions count as one song.
+      const key = settings.merge ? keyOf(s) : s.uri;
+      if (queued.has(key)) continue;
+      queued.add(key);
+      queue.push(s);
+    }
+    queueEnd.push(queue.length);
+  });
+  settings.ns[settings.mode] = clampN(currentN() ?? defaultN());
+  saveSettings();
 }
 
-// A friendly starting point: the largest N that still gives about 100 songs.
+// A friendly starting point: the largest N that still gives about 100 songs (or 25 albums or artists).
 function defaultN() {
-  if (songs.length <= 100) return Math.min(2, maxPlays);
-  return Math.max(2, songs[99].plays);
+  const { start } = mode();
+  if (entries.length <= start) return Math.min(2, maxPlays);
+  return Math.max(2, entries[start - 1].plays);
 }
 
 // ───────── Rendering ─────────
 function renderAll() {
-  $('st-songs').textContent = fmt(songs.length);
+  const { many, label, heading } = mode();
+  for (const input of document.querySelectorAll('input[name="mode"]')) input.checked = input.value === settings.mode;
+  $('st-songs').textContent = fmt(entries.length);
+  $('st-songs-label').textContent = `different ${many}`;
+  $('picker-label').textContent = label;
+  $('list-h').textContent = heading;
+  $('empty').textContent = `No ${many} played that often. Try a smaller number.`;
   $('max-label').textContent = `${fmt(maxPlays)} plays`;
   $('n').max = maxPlays;
   drawChart();
@@ -81,11 +145,11 @@ function renderAll() {
 
 function drawChart() {
   const W = 600, H = 120, STEPS = 150;
-  const top = Math.log1p(songs.length) || 1;
+  const top = Math.log1p(entries.length) || 1;
   let d = `M0 ${H}`;
   for (let i = 0; i <= STEPS; i++) {
     const t = i / STEPS;
-    const y = H - (H - 6) * (Math.log1p(countAtLeast(songs, nFromT(t))) / top);
+    const y = H - (H - 6) * (Math.log1p(countAtLeast(entries, nFromT(t))) / top);
     d += ` L${(t * W).toFixed(1)} ${y.toFixed(1)}`;
   }
   d += ` L${W} ${H} Z`;
@@ -94,7 +158,7 @@ function drawChart() {
 }
 
 function renderN({ fromSlider = false, pop = false } = {}) {
-  const n = settings.n;
+  const n = currentN();
   const input = $('n');
   if (document.activeElement !== input || fromSlider) input.value = n;
   if (pop) { input.classList.remove('pop'); void input.offsetWidth; input.classList.add('pop'); }
@@ -104,11 +168,12 @@ function renderN({ fromSlider = false, pop = false } = {}) {
 
   const k = chosen();
   $('res-count').textContent = fmt(k);
-  $('res-word').textContent = k === 1 ? 'song' : 'songs';
+  $('res-word').textContent = k === 1 ? mode().one : mode().many;
   const hours = sumMs[k] / 3_600_000;
-  const share = sumPlays.at(-1) ? Math.round((sumPlays[k] / sumPlays.at(-1)) * 100) : 0;
+  const share = allPlays ? Math.round((sumPlays[k] / allPlays) * 100) : 0;
+  const adds = settings.mode === 'song' ? '' : `${count(queueEnd[k])} for the playlist · `;
   $('res-sub').textContent = k
-    ? `${hours >= 10 ? fmt(hours) : hours.toFixed(1)} hours of your listening · ${share}% of all your plays`
+    ? `${adds}${hours >= 10 ? fmt(hours) : hours.toFixed(1)} hours of your listening · ${share}% of all your plays`
     : '';
   $('make').disabled = k === 0;
   $('copy').disabled = k === 0;
@@ -121,20 +186,26 @@ function renderList() {
   const list = $('songs');
   const rows = [];
   const upTo = Math.min(k, shown);
-  for (let i = 0; i < upTo; i++) rows.push(row(songs[i], i));
+  for (let i = 0; i < upTo; i++) rows.push(row(entries[i], i));
   list.replaceChildren(...rows);
   $('empty').hidden = k > 0;
   $('list-note').textContent = k ? 'most played first' : '';
   const more = $('more');
   more.hidden = k <= upTo;
-  more.textContent = `Show all ${fmt(k)} songs`;
+  more.textContent = `Show all ${count(k, mode())}`;
 }
 
-function row(song, i) {
+function detail(entry) {
+  if (settings.mode === 'album') return `${entry.artist} · ${count(entry.songs.length)}`;
+  if (settings.mode === 'artist') return `${count(entry.songs.length)} · top song “${entry.songs[0].name}”`;
+  return entry.album ? `${entry.artist} · ${entry.album}` : entry.artist;
+}
+
+function row(entry, i) {
   const li = document.createElement('li');
   li.className = 'song';
   li.style.setProperty('--hue', (330 + i * 11) % 360);
-  li.style.setProperty('--w', `${Math.max(3, (song.plays / maxPlays) * 100)}%`);
+  li.style.setProperty('--w', `${Math.max(3, (entry.plays / maxPlays) * 100)}%`);
   const rank = document.createElement('span');
   rank.className = 'rank';
   rank.textContent = i + 1;
@@ -142,33 +213,34 @@ function row(song, i) {
   text.className = 'song-text';
   const name = document.createElement('span');
   name.className = 'song-name';
-  name.textContent = song.name;
-  const artist = document.createElement('span');
-  artist.className = 'song-artist';
-  artist.textContent = song.album ? `${song.artist} · ${song.album}` : song.artist;
-  text.append(name, artist);
+  name.textContent = entry.name;
+  const sub = document.createElement('span');
+  sub.className = 'song-artist';
+  sub.textContent = detail(entry);
+  text.append(name, sub);
   const plays = document.createElement('span');
   plays.className = 'plays';
-  plays.innerHTML = `${fmt(song.plays)} <small>×</small>`;
+  plays.innerHTML = `${fmt(entry.plays)} <small>×</small>`;
   li.append(rank, text, plays);
   return li;
 }
 
 function setN(n, opts) {
   const next = clampN(n);
-  const changed = next !== settings.n;
-  settings.n = next;
+  const changed = next !== currentN();
+  settings.ns[settings.mode] = next;
   saveSettings();
   renderN({ ...opts, pop: changed && opts?.pop });
 }
 
 $('slider').addEventListener('input', (e) => setN(nFromT(e.target.value / 1000), { fromSlider: true }));
 $('n').addEventListener('input', (e) => { if (e.target.value !== '') setN(e.target.value); });
-$('n').addEventListener('blur', (e) => { e.target.value = settings.n; });
+$('n').addEventListener('blur', (e) => { e.target.value = currentN(); });
 $('n').addEventListener('focus', (e) => e.target.select());
-$('n-down').addEventListener('click', () => setN(settings.n - 1, { pop: true }));
-$('n-up').addEventListener('click', () => setN(settings.n + 1, { pop: true }));
+$('n-down').addEventListener('click', () => setN(currentN() - 1, { pop: true }));
+$('n-up').addEventListener('click', () => setN(currentN() + 1, { pop: true }));
 $('more').addEventListener('click', () => { shown = Infinity; renderList(); });
+$('mode').addEventListener('change', (e) => { settings.mode = e.target.value; retally(); renderAll(); });
 
 // ───────── Loading history files ─────────
 async function load(files) {
@@ -245,11 +317,11 @@ function toast(message, ms = 5000) {
 
 // ───────── Copy song links (no sign-in needed) ─────────
 $('copy').addEventListener('click', async () => {
-  const k = chosen();
-  const links = songs.slice(0, k).map((s) => `https://open.spotify.com/track/${s.uri.split(':').pop()}`).join('\n');
+  const songs = chosenSongs();
+  const links = songs.map((s) => `https://open.spotify.com/track/${s.uri.split(':').pop()}`).join('\n');
   try {
     await navigator.clipboard.writeText(links);
-    toast(`Copied ${fmt(k)} song links. In Spotify’s desktop app, open a playlist and paste.`);
+    toast(`Copied ${fmt(songs.length)} song ${songs.length === 1 ? 'link' : 'links'}. In Spotify’s desktop app, open a playlist and paste.`);
   } catch {
     toast('Couldn’t reach the clipboard. Check this page’s permissions and try again.');
   }
@@ -285,14 +357,15 @@ async function openMake() {
 }
 
 function fillForm() {
-  const n = settings.n;
-  const k = chosen();
+  const n = currentN();
+  const k = queueEnd[chosen()];
+  const order = settings.mode === 'song' ? 'most played first' : `most-played ${mode().one} first`;
   const capped = Math.min(k, spotify.MAX_PLAYLIST);
-  $('pl-name').value = `Played ${n}+ times`;
-  $('pl-desc').value = `Every song I’ve played ${n} or more times. Made with mco.dev/playlist`;
+  $('pl-name').value = mode().title(n);
+  $('pl-desc').value = `${mode().about(n)}. Made with mco.dev/playlist`;
   $('pl-summary').textContent = k > capped
-    ? `Spotify playlists hold at most ${fmt(capped)} songs, so this will add your ${fmt(capped)} most-played of the ${fmt(k)}.`
-    : `${fmt(k)} ${k === 1 ? 'song' : 'songs'}, most played first.`;
+    ? `Spotify playlists hold at most ${fmt(capped)} songs, so this will add the first ${fmt(capped)} of the ${fmt(k)}, ${order}.`
+    : `${count(k)}, ${order}.`;
   $('account').textContent = 'Connected to Spotify ✓';
   spotify.me().then((name) => { if (name) $('account').textContent = `Connected to Spotify as ${name} ✓`; });
 }
@@ -321,8 +394,8 @@ $('connect-go').addEventListener('click', async () => {
 $('make-go').addEventListener('click', async () => {
   const error = $('make-error');
   error.hidden = true;
-  const uris = songs.slice(0, Math.min(chosen(), spotify.MAX_PLAYLIST)).map((s) => s.uri);
-  const name = $('pl-name').value.trim() || `Played ${settings.n}+ times`;
+  const uris = chosenSongs().slice(0, spotify.MAX_PLAYLIST).map((s) => s.uri);
+  const name = $('pl-name').value.trim() || mode().title(currentN());
   step('working');
   $('work-progress').value = 0;
   $('work-label').textContent = 'Creating your playlist…';
@@ -335,7 +408,7 @@ $('make-go').addEventListener('click', async () => {
       },
     );
     $('done-title').textContent = `“${name}” is in your Spotify!`;
-    $('done-sub').textContent = `${fmt(uris.length)} ${uris.length === 1 ? 'song' : 'songs'} you’ve played ${settings.n} or more times.`;
+    $('done-sub').textContent = `${count(uris.length)} ${mode().done(currentN())}.`;
     $('open-playlist').href = made.url;
     step('done');
     burst(innerWidth / 2, innerHeight / 3, COLORS);
@@ -376,7 +449,6 @@ for (const key of ['full', 'merge']) {
     saveSettings();
     if (!history) return;
     retally();
-    settings.n = clampN(settings.n);
     renderAll();
   });
 }
@@ -387,7 +459,7 @@ $('forget').addEventListener('click', async () => {
   if (!confirm('Erase your history tally, Client ID and Spotify sign-in from this browser?')) return;
   await forgetEverything();
   history = null;
-  Object.assign(settings, { n: 10, full: true, merge: true });
+  Object.assign(settings, DEFAULTS());
   $('settings').close();
   showStart();
   toast('All gone. Nothing of yours is stored in this browser now.');
