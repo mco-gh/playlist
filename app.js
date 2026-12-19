@@ -224,7 +224,7 @@ function row(entry, i) {
   text.append(name, sub);
   const plays = document.createElement('span');
   plays.className = 'plays';
-  plays.innerHTML = `${fmt(entry.plays)} <small>×</small>`;
+  plays.innerHTML = `${fmt(entry.plays)} <small>${entry.plays === 1 ? 'play' : 'plays'}</small>`;
   li.append(rank, text, plays);
   return li;
 }
