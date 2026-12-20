@@ -44,6 +44,8 @@ sample data).
 - `spotify.js`: PKCE sign-in, `POST /me/playlists`, `POST /playlists/{id}/items`.
 - `store.js`: localStorage and IndexedDB. `demo.js`: the sample data.
 - `confetti.js`: the celebration.
+- `languages/`: all the text, in English, French, Spanish and German. `i18n.js` puts it on the page.
+- `build/check-i18n.mjs`: finds missing or mismatched translations. Run it after changing any text.
 - `sw.js`: offline cache. Bump `VERSION` whenever a cached file changes.
 - `build/icons/render.sh`: renders the PNG icons from `icons/icon.svg` and
   `build/icons/full-bleed.svg` with headless Chrome.

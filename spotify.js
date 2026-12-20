@@ -3,6 +3,7 @@
 // playlist, and add songs to it. The only permission asked for is "manage playlists".
 
 import { KEYS, read, write } from './store.js';
+import * as i18n from './i18n.js';
 
 const ACCOUNTS = 'https://accounts.spotify.com';
 const API = 'https://api.spotify.com/v1';
@@ -58,7 +59,7 @@ async function tokenRequest(params) {
     body: new URLSearchParams(params),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error_description || body.error || `Spotify sign-in failed (${res.status})`);
+  if (!res.ok) throw new Error(body.error_description || body.error || i18n.t('spotify.signInStatus', { status: res.status }));
   return body;
 }
 
@@ -84,7 +85,7 @@ export async function completeSignIn() {
   history.replaceState(null, '', redirectUri() + location.hash);
   write(KEYS.pkce, null);
   if (params.has('error')) return params.get('error') === 'access_denied' ? 'denied' : new Error(params.get('error'));
-  if (!pending || pending.state !== params.get('state')) return new Error('That sign-in link had expired. Please connect again.');
+  if (!pending || pending.state !== params.get('state')) return new Error(i18n.t('spotify.expired'));
   try {
     const t = await tokenRequest({
       grant_type: 'authorization_code', code: params.get('code'),
@@ -105,12 +106,12 @@ export class ApiError extends Error {
 let refreshing = null;
 async function accessToken({ force = false } = {}) {
   const auth = read(KEYS.auth);
-  if (!auth) throw new AuthError('Not connected to Spotify.');
+  if (!auth) throw new AuthError(i18n.t('spotify.notConnected'));
   if (!force && auth.access && auth.expires - Date.now() > 60_000) return auth.access;
-  if (!auth.refresh) { signOut(); throw new AuthError('Your Spotify session ended. Please connect again.'); }
+  if (!auth.refresh) { signOut(); throw new AuthError(i18n.t('spotify.ended')); }
   refreshing ??= tokenRequest({ grant_type: 'refresh_token', refresh_token: auth.refresh, client_id: auth.clientId })
     .then((t) => saveTokens(t, auth.clientId, auth).access)
-    .catch((err) => { signOut(); throw new AuthError(`Your Spotify session ended (${err.message}). Please connect again.`); })
+    .catch((err) => { signOut(); throw new AuthError(i18n.t('spotify.endedWhy', { why: err.message })); })
     .finally(() => { refreshing = null; });
   return refreshing;
 }
@@ -131,12 +132,12 @@ async function api(path, { method = 'GET', body, tries = 3 } = {}) {
     await new Promise((r) => setTimeout(r, wait * 1000));
     return api(path, { method, body, tries: tries - 1 });
   }
-  const text = await res.text();
+  const raw = await res.text();
   let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch {}
+  try { data = raw ? JSON.parse(raw) : null; } catch {}
   if (!res.ok) {
-    let msg = data?.error?.message || data?.error_description || `Spotify said ${res.status}`;
-    if (res.status === 403) msg += '. Spotify only lets a developer app be used by people listed under its “User Management”, and the app’s owner needs Spotify Premium.';
+    let msg = data?.error?.message || data?.error_description || i18n.t('spotify.status', { status: res.status });
+    if (res.status === 403) msg = i18n.t('spotify.forbidden', { why: msg });
     throw new ApiError(msg, res.status);
   }
   return data;

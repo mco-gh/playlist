@@ -290,3 +290,11 @@ progress::-moz-progress-bar { background: var(--pink); }
 .prose p + p { margin-block-start: 0.5rem; }
 .prose ul { padding-inline-start: 1.2rem; margin-block-start: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; }
 .load-error { padding: 2rem; text-align: center; }
+
+/* ---- Language ---- */
+/* Set by index.html until i18n.js has put the page into the reader's language. If it never
+   does, show the English after all. */
+.translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }

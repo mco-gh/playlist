@@ -1,13 +1,18 @@
 // Offline support: precache the app shell, fetch fresh when online, fall back to the cache offline.
 // Spotify is another origin and never cached here.
 // Bump VERSION whenever any file below changes.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `playlist-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './i18n.js',
+  './languages/en.js',
+  './languages/fr.js',
+  './languages/es.js',
+  './languages/de.js',
   './demo.js',
   './history.js',
   './confetti.js',

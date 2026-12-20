@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <link rel="canonical" href="https://mco.dev/playlist/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Playlist — every song you’ve played N times or more</title>
+  <title data-i18n="title">Playlist — every song you’ve played N times or more</title>
   <meta name="description" content="Pick a number. Playlist reads your whole Spotify listening history, right in your browser, and builds a playlist of every song you’ve played that many times or more.">
   <meta name="color-scheme" content="light">
   <script>
     try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('playlist:scheme')) ?? 'light'; } catch {}
+  </script>
+  <script>
+    // In another language, keep the English text out of sight until i18n.js has replaced it.
+    try { if (!/^"?en/i.test(new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('playlist:lang') ?? navigator.language)) document.documentElement.classList.add('translating'); } catch {}
   </script>
   <meta name="theme-color" content="#fff4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17102a" media="(prefers-color-scheme: dark)">
@@ -37,18 +41,18 @@
           <g fill="#fff"><rect x="7" y="8.5" width="18" height="3.4" rx="1.7"/><rect x="7" y="14.3" width="13" height="3.4" rx="1.7"/><rect x="7" y="20.1" width="8" height="3.4" rx="1.7"/></g>
           <circle cx="23" cy="21.5" r="4.2" fill="#7b5cff"/><path d="M21.4 21.5h3.2M23 19.9v3.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
-        <span>Playlist</span>
+        <span translate="no">Playlist</span>
       </a>
-      <p class="credit">Made with <span class="heart">❤️</span> by <a href="https://mco.dev/">Marc</a><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a><a class="apps-link" href="https://mco.dev/privacy/#playlist" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg>Privacy</a></span></p>
+      <p class="credit"><span data-i18n-html="credit.html">Made with <span class="heart">❤️</span> by <a href="https://mco.dev/about">Marc</a></span><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span data-i18n="nav.apps">All apps</span></a><a class="apps-link" href="https://mco.dev/privacy/#playlist" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg><span data-i18n="nav.privacy">Privacy</span></a></span></p>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" type="button" command="show-modal" commandfor="about" aria-label="About and privacy" title="About and privacy">
+      <button data-i18n-label="about.open" data-i18n-title="about.open" class="icon-btn" type="button" command="show-modal" commandfor="about" aria-label="About and privacy" title="About and privacy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg>
       </button>
-      <a class="icon-btn" href="https://github.com/mco-gh/playlist" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
+      <a data-i18n-label="nav.source" data-i18n-title="nav.source" class="icon-btn" href="https://github.com/mco-gh/playlist" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg>
       </a>
-      <button class="icon-btn" type="button" id="settings-btn" aria-label="Settings" title="Settings">
+      <button data-i18n-label="settings" data-i18n-title="settings" class="icon-btn" type="button" id="settings-btn" aria-label="Settings" title="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
     </div>
@@ -59,62 +63,62 @@
     <section id="start" hidden>
       <div class="hero">
         <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <h1>Every song you’ve played <span class="grad">N times or more</span>, in one playlist.</h1>
-        <p class="lede">Pick a number. Playlist goes through your whole Spotify history, back to your very first play, and builds the playlist for you.</p>
+        <h1 data-i18n-html="hero">Every song you’ve played <span class="grad">N times or more</span>, in one playlist.</h1>
+        <p data-i18n="hero.sub" class="lede">Pick a number. Playlist goes through your whole Spotify history, back to your very first play, and builds the playlist for you.</p>
       </div>
 
       <label class="drop" id="drop" for="file-input">
         <input type="file" id="file-input" accept=".zip,.json,application/zip,application/json" multiple class="visually-hidden">
         <span class="drop-art" aria-hidden="true">📦</span>
-        <span class="drop-title">Drop your Spotify history here</span>
-        <span class="drop-sub">The ZIP Spotify emails you (<code>my_spotify_data.zip</code>), or the JSON files inside it. Or <u>choose files</u>.</span>
-        <span class="drop-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Read on this device only. Your history is never uploaded anywhere.</span>
+        <span data-i18n="drop" class="drop-title">Drop your Spotify history here</span>
+        <span data-i18n-html="drop.help" class="drop-sub">The ZIP Spotify emails you (<code>my_spotify_data.zip</code>), or the JSON files inside it. Or <u>choose files</u>.</span>
+        <span class="drop-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="drop.private">Read on this device only. Your history is never uploaded anywhere.</span></span>
       </label>
       <p class="status" id="read-status" role="status" hidden></p>
       <p class="error" id="read-error" role="alert" hidden></p>
 
       <div class="start-alt">
-        <span>Don’t have it yet?</span>
-        <button type="button" class="soft-btn" id="try-sample">✨ Try it with sample data</button>
+        <span data-i18n="noHistory">Don’t have it yet?</span>
+        <button data-i18n="trySample" type="button" class="soft-btn" id="try-sample">✨ Try it with sample data</button>
       </div>
 
       <section class="card howto-card" aria-labelledby="howto-h">
-        <h2 id="howto-h">How to get your history <span class="pill">free · takes 2 minutes to ask</span></h2>
-        <p class="why">Spotify’s apps only remember your last 50 plays, so the only place your <em>whole</em> history lives is the data download Spotify will send you on request.</p>
+        <h2 data-i18n-html="howto" id="howto-h">How to get your history <span class="pill">free · takes 2 minutes to ask</span></h2>
+        <p data-i18n-html="howto.why" class="why">Spotify’s apps only remember your last 50 plays, so the only place your <em>whole</em> history lives is the data download Spotify will send you on request.</p>
         <ol class="steps">
-          <li><b>Open your privacy page.</b> Go to <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a> and sign in.</li>
-          <li><b>Ask for the right download.</b> Scroll to “Download your data”. Tick <b>Extended streaming history</b> and untick the others. (“Account data” only covers the past year and won’t work here.)</li>
-          <li><b>Confirm by email.</b> Press “Request data”, then click the confirmation link Spotify emails you.</li>
-          <li><b>Wait for it.</b> Spotify says up to 30 days; it usually arrives within a few days. The email has a download link that works for 14 days.</li>
-          <li><b>Drop it above.</b> Download <code>my_spotify_data.zip</code> and drop it on this page. No need to unzip it.</li>
+          <li data-i18n-html="howto.1"><b>Open your privacy page.</b> Go to <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a> and sign in.</li>
+          <li data-i18n-html="howto.2"><b>Ask for the right download.</b> Scroll to “Download your data”. Tick <b>Extended streaming history</b> and untick the others. (“Account data” only covers the past year and won’t work here.)</li>
+          <li data-i18n-html="howto.3"><b>Confirm by email.</b> Press “Request data”, then click the confirmation link Spotify emails you.</li>
+          <li data-i18n-html="howto.4"><b>Wait for it.</b> Spotify says up to 30 days; it usually arrives within a few days. The email has a download link that works for 14 days.</li>
+          <li data-i18n-html="howto.5"><b>Drop it above.</b> Download <code>my_spotify_data.zip</code> and drop it on this page. No need to unzip it.</li>
         </ol>
       </section>
     </section>
 
     <!-- ───────── Workspace: pick N, see the songs, make the playlist ───────── -->
     <section id="work" hidden>
-      <p class="demo-banner" id="demo-banner" hidden>✨ This is made-up sample data. <button type="button" class="link-btn" id="leave-demo">Use my real history</button></p>
+      <p class="demo-banner" id="demo-banner" hidden><span data-i18n="demo">✨ This is made-up sample data.</span> <button data-i18n="demo.leave" type="button" class="link-btn" id="leave-demo">Use my real history</button></p>
 
       <div class="stats" id="stats">
-        <div class="stat s1"><b id="st-plays">0</b><span>plays</span></div>
-        <div class="stat s2"><b id="st-songs">0</b><span id="st-songs-label">different songs</span></div>
-        <div class="stat s3"><b id="st-hours">0</b><span>hours listened</span></div>
-        <div class="stat s4"><b id="st-since">–</b><span>listening since</span></div>
+        <div class="stat s1"><b id="st-plays">0</b><span data-i18n="stat.plays">plays</span></div>
+        <div class="stat s2"><b id="st-songs">0</b><span data-i18n="mode.song.different" id="st-songs-label">different songs</span></div>
+        <div class="stat s3"><b id="st-hours">0</b><span data-i18n="stat.hours">hours listened</span></div>
+        <div class="stat s4"><b id="st-since">–</b><span data-i18n="stat.since">listening since</span></div>
       </div>
 
       <div class="card picker">
-        <div class="segmented" id="mode" role="radiogroup" aria-label="Count plays by">
-          <label><input type="radio" name="mode" value="song" checked><span>Songs</span></label>
-          <label><input type="radio" name="mode" value="album"><span>Albums</span></label>
-          <label><input type="radio" name="mode" value="artist"><span>Artists</span></label>
+        <div data-i18n-label="countBy" class="segmented" id="mode" role="radiogroup" aria-label="Count plays by">
+          <label><input type="radio" name="mode" value="song" checked><span data-i18n="mode.song">Songs</span></label>
+          <label><input type="radio" name="mode" value="album"><span data-i18n="mode.album">Albums</span></label>
+          <label><input type="radio" name="mode" value="artist"><span data-i18n="mode.artist">Artists</span></label>
         </div>
-        <p class="picker-label" id="picker-label">Songs I’ve played at least</p>
+        <p data-i18n="mode.song.label" class="picker-label" id="picker-label">Songs I’ve played at least</p>
         <div class="stepper">
-          <button type="button" class="step-btn" id="n-down" aria-label="One fewer play">−</button>
+          <button data-i18n-label="fewer" type="button" class="step-btn" id="n-down" aria-label="One fewer play">−</button>
           <input type="number" id="n" inputmode="numeric" min="1" value="10" aria-labelledby="picker-label picker-unit">
-          <button type="button" class="step-btn" id="n-up" aria-label="One more play">+</button>
+          <button data-i18n-label="more" type="button" class="step-btn" id="n-up" aria-label="One more play">+</button>
         </div>
-        <p class="picker-unit" id="picker-unit">times</p>
+        <p data-i18n="times" class="picker-unit" id="picker-unit">times</p>
 
         <div class="curve">
           <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
@@ -125,66 +129,66 @@
             <path id="area-all" class="area-all"/>
             <path id="area-on" fill="url(#cg)" clip-path="url(#chosen)"/>
           </svg>
-          <input type="range" id="slider" min="0" max="1000" value="300" step="1" aria-label="Minimum number of plays">
-          <div class="curve-ends"><span>1 play</span><span id="max-label"></span></div>
+          <input data-i18n-label="minimum" type="range" id="slider" min="0" max="1000" value="300" step="1" aria-label="Minimum number of plays">
+          <div class="curve-ends"><span data-i18n="scale.min">1 play</span><span id="max-label"></span></div>
         </div>
 
-        <p class="result" aria-live="polite"><b id="res-count">0</b> <span id="res-word">songs</span><span class="result-sub" id="res-sub"></span></p>
+        <p class="result" aria-live="polite"><b id="res-count">0</b> <span data-i18n="mode.song.word.other" id="res-word">songs</span><span class="result-sub" id="res-sub"></span></p>
 
         <div class="actions">
           <button type="button" class="primary-btn big" id="make">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h9M5 16h6"/><path d="M18 13v7M14.5 16.5h7"/></svg>
-            <span>Make the playlist</span>
+            <span data-i18n="make">Make the playlist</span>
           </button>
-          <button type="button" class="soft-btn" id="copy">Copy song links</button>
+          <button data-i18n="copy" type="button" class="soft-btn" id="copy">Copy song links</button>
         </div>
-        <p class="help center" id="copy-help">“Copy song links” needs no sign-in: paste into any playlist in Spotify’s desktop app.</p>
+        <p data-i18n="copy.help" class="help center" id="copy-help">“Copy song links” needs no sign-in: paste into any playlist in Spotify’s desktop app.</p>
       </div>
 
       <div class="list-head">
-        <h2 id="list-h">The playlist</h2>
+        <h2 data-i18n="mode.song.heading" id="list-h">The playlist</h2>
         <span id="list-note"></span>
       </div>
       <ol class="songs" id="songs"></ol>
-      <p class="empty" id="empty" hidden>No songs played that often. Try a smaller number.</p>
+      <p data-i18n="mode.song.empty" class="empty" id="empty" hidden>No songs played that often. Try a smaller number.</p>
       <button type="button" class="soft-btn wide" id="more" hidden></button>
     </section>
   </main>
 
-  <footer class="foot">© 2026 Marc Cohen · Not affiliated with Spotify</footer>
+  <footer class="foot" translate="no">© 2026 Marc Cohen · Not affiliated with Spotify</footer>
 
   <div class="toast" id="toast" role="status" hidden></div>
 
   <!-- ───────── Make the playlist ───────── -->
   <dialog id="make-dialog" closedby="any" aria-labelledby="make-h">
     <div class="dialog-head">
-      <h2 id="make-h">Make the playlist</h2>
+      <h2 data-i18n="make" id="make-h">Make the playlist</h2>
     </div>
 
     <!-- Step: connect -->
     <div class="dialog-body" data-step="connect">
-      <p>To save a playlist to your account, Spotify asks every app to identify itself with a <b>Client ID</b>. Playlist has no server and no shared account, so you use your own. It’s free and takes about two minutes, once.</p>
+      <p data-i18n-html="connect.why">To save a playlist to your account, Spotify asks every app to identify itself with a <b>Client ID</b>. Playlist has no server and no shared account, so you use your own. It’s free and takes about two minutes, once.</p>
       <ol class="steps compact">
-        <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, sign in with your Spotify account and accept the developer terms. <span class="muted">(Spotify asks for a Premium account.)</span></li>
-        <li>Press <b>Create app</b>. Name and description can be anything, like “My Playlist maker”.</li>
-        <li>Under <b>Redirect URIs</b>, paste this and press Add:
-          <span class="copy-row"><code id="redirect-uri"></code><button type="button" class="soft-btn tiny" id="copy-redirect">Copy</button></span></li>
-        <li>Tick the box to agree to Spotify’s terms and press <b>Save</b>.</li>
-        <li>On the app’s page, copy the <b>Client ID</b> and paste it here:</li>
+        <li data-i18n-html="connect.1">Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, sign in with your Spotify account and accept the developer terms. <span class="muted">(Spotify asks for a Premium account.)</span></li>
+        <li data-i18n-html="connect.2">Press <b>Create app</b>. Name and description can be anything, like “My Playlist maker”.</li>
+        <li><span data-i18n="connect.3a">Under</span> <b translate="no">Redirect URIs</b><span data-i18n="connect.3b">, paste this and press Add:</span>
+          <span class="copy-row"><code id="redirect-uri"></code><button data-i18n="copyShort" type="button" class="soft-btn tiny" id="copy-redirect">Copy</button></span></li>
+        <li data-i18n-html="connect.4">Tick the box to agree to Spotify’s terms and press <b>Save</b>.</li>
+        <li data-i18n-html="connect.5">On the app’s page, copy the <b>Client ID</b> and paste it here:</li>
       </ol>
-      <p class="help" id="localhost-note" hidden>Spotify doesn’t accept “localhost” addresses. Open this page at <a id="loopback-link" href="#">127.0.0.1</a> instead.</p>
-      <label class="field-label" for="client-id">Client ID</label>
-      <input type="text" id="client-id" class="mono" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="32 letters and numbers">
+      <p class="help" id="localhost-note" hidden><span data-i18n="localhost.a">Spotify doesn’t accept “localhost” addresses. Open this page at</span> <a id="loopback-link" href="#">127.0.0.1</a> <span data-i18n="localhost.b">instead.</span></p>
+      <label translate="no" class="field-label" for="client-id">Client ID</label>
+      <input data-i18n-placeholder="clientId.placeholder" type="text" id="client-id" class="mono" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="32 letters and numbers">
       <p class="error" id="connect-error" role="alert" hidden></p>
       <div class="safe">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>
         <div>
-          <b>What’s safe to know</b>
+          <b data-i18n="safe">What’s safe to know</b>
           <ul>
-            <li>A Client ID is <b>not a password</b>. It only names your app. Never paste the “Client secret” anywhere; Playlist doesn’t use it.</li>
-            <li>You sign in on <b>Spotify’s own page</b>. Playlist never sees your password.</li>
-            <li>The only permission asked for is <b>creating and editing playlists</b>. It can’t read your messages, payment details or anything else.</li>
-            <li>The Client ID and the sign-in Spotify hands back are kept <b>in this browser only</b>. There’s no server; they go nowhere except Spotify.</li>
+            <li data-i18n-html="safe.1">A Client ID is <b>not a password</b>. It only names your app. Never paste the “Client secret” anywhere; Playlist doesn’t use it.</li>
+            <li data-i18n-html="safe.2">You sign in on <b>Spotify’s own page</b>. Playlist never sees your password.</li>
+            <li data-i18n-html="safe.3">The only permission asked for is <b>creating and editing playlists</b>. It can’t read your messages, payment details or anything else.</li>
+            <li data-i18n-html="safe.4">The Client ID and the sign-in Spotify hands back are kept <b>in this browser only</b>. There’s no server; they go nowhere except Spotify.</li>
           </ul>
         </div>
       </div>
@@ -193,11 +197,11 @@
     <!-- Step: name it -->
     <div class="dialog-body" data-step="form">
       <p class="account" id="account"></p>
-      <label class="field-label" for="pl-name">Name</label>
+      <label data-i18n="pl.name" class="field-label" for="pl-name">Name</label>
       <input type="text" id="pl-name" maxlength="100" autocomplete="off">
-      <label class="field-label" for="pl-desc">Description</label>
+      <label data-i18n="pl.desc" class="field-label" for="pl-desc">Description</label>
       <input type="text" id="pl-desc" maxlength="300" autocomplete="off">
-      <label class="check"><input type="checkbox" id="pl-private" checked><span>Keep it private <small>(only you can see it)</small></span></label>
+      <label class="check"><input type="checkbox" id="pl-private" checked><span data-i18n-html="pl.private">Keep it private <small>(only you can see it)</small></span></label>
       <p class="summary" id="pl-summary"></p>
       <p class="error" id="make-error" role="alert" hidden></p>
     </div>
@@ -205,7 +209,7 @@
     <!-- Step: working -->
     <div class="dialog-body center" data-step="working">
       <div class="eq big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <p id="work-label" role="status">Creating your playlist…</p>
+      <p data-i18n="creating" id="work-label" role="status">Creating your playlist…</p>
       <progress id="work-progress" max="1" value="0"></progress>
     </div>
 
@@ -214,105 +218,109 @@
       <div class="party" aria-hidden="true">🎉</div>
       <p class="done-title" id="done-title"></p>
       <p class="muted" id="done-sub"></p>
-      <a class="primary-btn big" id="open-playlist" target="_blank" rel="noopener">Open it in Spotify</a>
+      <a data-i18n="done.open" class="primary-btn big" id="open-playlist" target="_blank" rel="noopener">Open it in Spotify</a>
     </div>
 
     <!-- Step: sample data -->
     <div class="dialog-body center" data-step="demo">
       <div class="party" aria-hidden="true">✨</div>
-      <p class="done-title">That’s the idea!</p>
-      <p class="muted">These sample songs are made up, so there’s nothing to send to Spotify. Bring your real history and this button will build the real thing.</p>
+      <p data-i18n="demoMake" class="done-title">That’s the idea!</p>
+      <p data-i18n="demoMake.1" class="muted">These sample songs are made up, so there’s nothing to send to Spotify. Bring your real history and this button will build the real thing.</p>
     </div>
 
     <div class="dialog-foot">
-      <button type="button" class="soft-btn" id="make-cancel">Cancel</button>
-      <button type="button" class="primary-btn" id="connect-go" data-for="connect">Connect to Spotify</button>
-      <button type="button" class="primary-btn" id="make-go" data-for="form">Create playlist</button>
+      <button data-i18n="cancel" type="button" class="soft-btn" id="make-cancel">Cancel</button>
+      <button data-i18n="connect" type="button" class="primary-btn" id="connect-go" data-for="connect">Connect to Spotify</button>
+      <button data-i18n="pl.create" type="button" class="primary-btn" id="make-go" data-for="form">Create playlist</button>
     </div>
   </dialog>
 
   <!-- ───────── Settings ───────── -->
   <dialog id="settings" closedby="any" aria-labelledby="settings-h">
-    <div class="dialog-head"><h2 id="settings-h">Settings</h2></div>
+    <div class="dialog-head"><h2 data-i18n="settings" id="settings-h">Settings</h2></div>
     <div class="dialog-body">
       <fieldset class="field">
-        <legend>What counts as a play</legend>
-        <label class="check"><input type="checkbox" id="opt-full"><span>Only count plays of 30 seconds or more <small>(how Spotify counts a stream; leaves out skips)</small></span></label>
-        <label class="check"><input type="checkbox" id="opt-merge"><span>Treat versions of a song as one <small>(the single, the album cut and the deluxe edition add up; the one you played most goes in the playlist)</small></span></label>
+        <legend data-i18n="plays">What counts as a play</legend>
+        <label class="check"><input type="checkbox" id="opt-full"><span data-i18n-html="plays.full">Only count plays of 30 seconds or more <small>(how Spotify counts a stream; leaves out skips)</small></span></label>
+        <label class="check"><input type="checkbox" id="opt-merge"><span data-i18n-html="plays.merge">Treat versions of a song as one <small>(the single, the album cut and the deluxe edition add up; the one you played most goes in the playlist)</small></span></label>
       </fieldset>
 
+      <div class="lang-row">
+        <label for="lang" data-i18n="language">Language</label>
+        <select id="lang"></select>
+      </div>
       <fieldset class="field">
-        <legend>Appearance</legend>
+        <legend data-i18n="scheme">Appearance</legend>
         <div class="segmented" id="scheme">
-          <label><input type="radio" name="scheme" value="light"><span>Light</span></label>
-          <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
-          <label><input type="radio" name="scheme" value="light dark"><span id="scheme-system">System</span></label>
+          <label><input type="radio" name="scheme" value="light"><span data-i18n="scheme.light">Light</span></label>
+          <label><input type="radio" name="scheme" value="dark"><span data-i18n="scheme.dark">Dark</span></label>
+          <label><input type="radio" name="scheme" value="light dark"><span data-i18n="scheme.system" id="scheme-system">System</span></label>
         </div>
       </fieldset>
 
       <fieldset class="field">
-        <legend>Spotify</legend>
-        <p class="help" id="spotify-state">Not connected. You’ll be walked through it when you make your first playlist.</p>
+        <legend translate="no">Spotify</legend>
+        <p data-i18n="spotify.off" class="help" id="spotify-state">Not connected. You’ll be walked through it when you make your first playlist.</p>
         <div class="btn-row">
-          <button type="button" class="soft-btn danger" id="disconnect" hidden>Disconnect</button>
+          <button data-i18n="spotify.disconnect" type="button" class="soft-btn danger" id="disconnect" hidden>Disconnect</button>
         </div>
       </fieldset>
 
       <fieldset class="field">
-        <legend>Your data</legend>
+        <legend data-i18n="data">Your data</legend>
         <p class="help" id="data-state"></p>
         <div class="btn-row">
-          <button type="button" class="soft-btn" id="replace-history">Load a different history</button>
-          <button type="button" class="soft-btn danger" id="forget">Forget everything</button>
+          <button data-i18n="data.replace" type="button" class="soft-btn" id="replace-history">Load a different history</button>
+          <button data-i18n="data.forget" type="button" class="soft-btn danger" id="forget">Forget everything</button>
         </div>
-        <p class="help">“Forget everything” erases the history tally, your Client ID and your Spotify sign-in from this browser. Playlists you already made stay in Spotify.</p>
+        <p data-i18n="data.forgetHelp" class="help">“Forget everything” erases the history tally, your Client ID and your Spotify sign-in from this browser. Playlists you already made stay in Spotify.</p>
       </fieldset>
 
       <fieldset class="field" id="install-field" hidden>
-        <legend>App</legend>
-        <button type="button" class="soft-btn" id="install" hidden>Install app</button>
-        <p class="help" id="install-tip" hidden><span>To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>, then “Add to Home Screen”.</span></p>
+        <legend data-i18n="app">App</legend>
+        <button data-i18n="install" type="button" class="soft-btn" id="install" hidden>Install app</button>
+        <p class="help" id="install-tip" hidden><span data-i18n="install.tip1">To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span data-i18n="install.tip2">, then “Add to Home Screen”.</span></p>
       </fieldset>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn">Done</button>
+      <button data-i18n="done" class="primary-btn">Done</button>
     </form>
   </dialog>
 
   <!-- ───────── About ───────── -->
   <dialog id="about" closedby="any" aria-labelledby="about-h">
-    <div class="dialog-head"><h2 id="about-h">About Playlist</h2></div>
+    <div class="dialog-head"><h2 data-i18n="about" id="about-h">About Playlist</h2></div>
     <div class="dialog-body prose">
       <section>
-        <h3>What it does</h3>
-        <p>You pick a number, N. Playlist counts how many times you’ve played every song in your Spotify history and makes a playlist of the ones you’ve played N times or more, most-played first.</p>
-        <p>Switch to Albums or Artists to count those instead. A play of any song counts for its album and its artist, and the playlist is then every song you’ve played from the ones that reach N. Spotify’s file names only the album’s main artist, so guest appearances count for them.</p>
+        <h3 data-i18n="about.what">What it does</h3>
+        <p data-i18n="about.what1">You pick a number, N. Playlist counts how many times you’ve played every song in your Spotify history and makes a playlist of the ones you’ve played N times or more, most-played first.</p>
+        <p data-i18n="about.what2">Switch to Albums or Artists to count those instead. A play of any song counts for its album and its artist, and the playlist is then every song you’ve played from the ones that reach N. Spotify’s file names only the album’s main artist, so guest appearances count for them.</p>
       </section>
       <section>
-        <h3>Why it needs a download</h3>
-        <p>Spotify’s apps and its programming interface only expose your last 50 plays. Your complete history exists only in the “Extended streaming history” download that Spotify sends you on request. The start page walks you through asking for it.</p>
+        <h3 data-i18n="about.why">Why it needs a download</h3>
+        <p data-i18n="about.why1">Spotify’s apps and its programming interface only expose your last 50 plays. Your complete history exists only in the “Extended streaming history” download that Spotify sends you on request. The start page walks you through asking for it.</p>
       </section>
       <section>
-        <h3>Privacy</h3>
-        <p>Playlist has no server and no accounts. Everything runs in this browser:</p>
+        <h3 data-i18n="nav.privacy">Privacy</h3>
+        <p data-i18n="about.privacy">Playlist has no server and no accounts. Everything runs in this browser:</p>
         <ul>
-          <li><b>Your history file</b> is read on your device and never uploaded. Only a tally (song, artist, album, play count) is kept, in this browser’s storage, so you don’t have to load it again.</li>
-          <li><b>Your Spotify Client ID and sign-in</b> are kept in this browser’s storage and sent only to Spotify.</li>
-          <li>The <b>only time any of this leaves your device</b> is when you press “Create playlist”: the playlist’s name and the list of songs go straight from your browser to Spotify.</li>
-          <li>“Forget everything” in Settings erases all of it.</li>
-          <li>Like all of mco.dev, this page counts visits, without cookies. Nothing about your music or your Spotify account is included. See the <a href="https://mco.dev/privacy/#playlist" target="_blank" rel="noopener">privacy page</a>.</li>
+          <li data-i18n-html="about.privacy1"><b>Your history file</b> is read on your device and never uploaded. Only a tally (song, artist, album, play count) is kept, in this browser’s storage, so you don’t have to load it again.</li>
+          <li data-i18n-html="about.privacy2"><b>Your Spotify Client ID and sign-in</b> are kept in this browser’s storage and sent only to Spotify.</li>
+          <li data-i18n-html="about.privacy3">The <b>only time any of this leaves your device</b> is when you press “Create playlist”: the playlist’s name and the list of songs go straight from your browser to Spotify.</li>
+          <li data-i18n="about.privacy4">“Forget everything” in Settings erases all of it.</li>
+          <li data-i18n-html="about.privacy5">Like all of mco.dev, this page counts visits, without cookies. Nothing about your music or your Spotify account is included. See the <a href="https://mco.dev/privacy/#playlist" target="_blank" rel="noopener">privacy page</a>.</li>
         </ul>
       </section>
       <section>
-        <h3>Good to know</h3>
-        <p>Podcasts and local files are left out. Spotify playlists hold at most 10,000 songs. Songs that have since left Spotify may show up greyed out. The code is on <a href="https://github.com/mco-gh/playlist" target="_blank" rel="noopener">GitHub</a>.</p>
+        <h3 data-i18n="about.more">Good to know</h3>
+        <p data-i18n-html="about.more1">Podcasts and local files are left out. Spotify playlists hold at most 10,000 songs. Songs that have since left Spotify may show up greyed out. The code is on <a href="https://github.com/mco-gh/playlist" target="_blank" rel="noopener">GitHub</a>.</p>
       </section>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn" autofocus>Close</button>
+      <button data-i18n="close" class="primary-btn" autofocus>Close</button>
     </form>
   </dialog>
 
-  <noscript><p class="load-error">Playlist needs JavaScript to run.</p></noscript>
+  <noscript><p data-i18n="noscript" class="load-error">Playlist needs JavaScript to run.</p></noscript>
 </body>
 </html>

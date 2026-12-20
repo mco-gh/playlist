@@ -1,6 +1,8 @@
 // Reads Spotify's "Extended streaming history" export (a ZIP of JSON files, or the
 // JSON files themselves) entirely in the browser, and tallies plays per song, album or artist.
 
+import * as i18n from './i18n.js'; // t is a track in here
+
 // ───────── ZIP (just enough: stored and deflated entries, no ZIP64) ─────────
 const u16 = (v, o) => v.getUint16(o, true);
 const u32 = (v, o) => v.getUint32(o, true);
@@ -10,7 +12,7 @@ async function zipEntries(file) {
   const tail = new DataView(await file.slice(file.size - tailSize).arrayBuffer());
   let end = -1;
   for (let i = tail.byteLength - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { end = i; break; }
-  if (end < 0) throw new Error(`${file.name} doesn't look like a ZIP file.`);
+  if (end < 0) throw new Error(i18n.t('read.notZip', { name: file.name }));
   const count = u16(tail, end + 10);
   const size = u32(tail, end + 12);
   const offset = u32(tail, end + 16);
@@ -34,7 +36,7 @@ async function zipEntries(file) {
         const start = local + 30 + u16(head, 26) + u16(head, 28);
         const blob = file.slice(start, start + packed);
         if (method === 0) return blob.text();
-        if (method !== 8) throw new Error(`Can't unpack ${name}.`);
+        if (method !== 8) throw new Error(i18n.t('read.unpack', { name }));
         return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
       },
     });
@@ -44,7 +46,9 @@ async function zipEntries(file) {
 }
 
 // ───────── Reading ─────────
-const UNKNOWN_ARTIST = 'Unknown artist';
+// Stored in the tally, so these stay in English; app.js shows them translated.
+export const UNKNOWN_ARTIST = 'Unknown artist';
+export const UNKNOWN_SONG = 'Unknown song';
 const baseName = (path) => path.split('/').pop();
 const isJson = (name) => /\.json$/i.test(name) && !baseName(name).startsWith('.');
 
@@ -62,7 +66,7 @@ export async function readFiles(files, onProgress = () => {}) {
       sources.push({ name: file.name, text: () => file.text() });
     }
   }
-  if (!sources.length) throw new Error('No history files in there. Drop the ZIP Spotify emailed you, or the JSON files inside it.');
+  if (!sources.length) throw new Error(i18n.t('read.none'));
 
   // The same file dropped twice (say, the ZIP and its unpacked folder) counts once.
   const seen = new Set();
@@ -96,7 +100,7 @@ export async function readFiles(files, onProgress = () => {}) {
       if (!t) {
         t = {
           uri,
-          name: row.master_metadata_track_name || 'Unknown song',
+          name: row.master_metadata_track_name || UNKNOWN_SONG,
           artist: row.master_metadata_album_artist_name || UNKNOWN_ARTIST,
           album: row.master_metadata_album_album_name || '',
           full: 0, all: 0, ms: 0, first: ts, last: ts,
@@ -119,9 +123,9 @@ export async function readFiles(files, onProgress = () => {}) {
 
   if (!byUri.size) {
     if (sawShort) {
-      throw new Error('That’s Spotify’s “Account data” export, which only covers the last year and leaves out the song IDs. Request “Extended streaming history” instead (steps below).');
+      throw new Error(i18n.t('read.short'));
     }
-    throw new Error('Couldn’t find any plays in those files. They should be named like Streaming_History_Audio_2019-2021_0.json.');
+    throw new Error(i18n.t('read.noPlays'));
   }
   meta.savedAt = Date.now();
   return { tracks: [...byUri.values()], meta };

@@ -3,40 +3,22 @@
 // Everything happens in this browser; see store.js for what is kept and where.
 
 import { KEYS, read, write, saveHistory, loadHistory, clearHistory, forgetEverything } from './store.js';
-import { readFiles, tally, tallyGroups, keyOf, countAtLeast } from './history.js';
+import { readFiles, tally, tallyGroups, keyOf, countAtLeast, UNKNOWN_ARTIST, UNKNOWN_SONG } from './history.js';
 import { sampleHistory } from './demo.js';
 import * as spotify from './spotify.js';
 import { burst } from './confetti.js';
+import { languagePicker, num, startLanguage, t, tn } from './i18n.js';
+
+startLanguage('playlist:lang');
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => Math.round(n).toLocaleString();
+const fmt = (n) => num(Math.round(n));
 const COLORS = ['#ff3d8b', '#ff8a3d', '#ffd23f', '#17c3b2', '#3d9bff', '#7b5cff'];
 const FIRST_ROWS = 200;
 
-// What gets counted: the words each mode uses, and roughly how many entries to start with.
-const MODES = {
-  song: {
-    one: 'song', many: 'songs', start: 100,
-    label: 'Songs I’ve played at least', heading: 'The playlist',
-    title: (n) => `Played ${n}+ times`,
-    about: (n) => `Every song I’ve played ${n} or more times`,
-    done: (n) => `you’ve played ${n} or more times`,
-  },
-  album: {
-    one: 'album', many: 'albums', start: 25,
-    label: 'Albums I’ve played songs from at least', heading: 'The albums',
-    title: (n) => `Albums played ${n}+ times`,
-    about: (n) => `Songs from every album I’ve played ${n} or more times`,
-    done: (n) => `from albums you’ve played ${n} or more times`,
-  },
-  artist: {
-    one: 'artist', many: 'artists', start: 25,
-    label: 'Artists I’ve played at least', heading: 'The artists',
-    title: (n) => `Artists played ${n}+ times`,
-    about: (n) => `Songs by every artist I’ve played ${n} or more times`,
-    done: (n) => `by artists you’ve played ${n} or more times`,
-  },
-};
+// What gets counted, and roughly how many entries to start with. The words each one uses are
+// in languages/, as mode.song.label and so on.
+const MODES = { song: { start: 100 }, album: { start: 25 }, artist: { start: 25 } };
 
 // Each mode keeps its own N, because artists rack up far more plays than songs do.
 // null means "not picked yet": the mode starts at defaultN().
@@ -50,7 +32,10 @@ const settings = DEFAULTS();
 }
 const mode = () => MODES[settings.mode];
 const currentN = () => settings.ns[settings.mode];
-const count = (k, { one, many } = MODES.song) => `${fmt(k)} ${k === 1 ? one : many}`;
+const modeText = (part, vars) => t(`mode.${settings.mode}.${part}`, vars);
+const modeCount = (part, n, vars) => tn(`mode.${settings.mode}.${part}`, n, vars);
+// Songs Spotify didn't name are stored under their English stand-ins.
+const shownName = (name) => (name === UNKNOWN_SONG ? t('unknown.song') : name === UNKNOWN_ARTIST ? t('unknown.artist') : name);
 const saveSettings = () => write(KEYS.settings, settings);
 
 let history = null;   // { tracks, meta } as read from the files (or the sample)
@@ -130,14 +115,13 @@ function defaultN() {
 
 // ───────── Rendering ─────────
 function renderAll() {
-  const { many, label, heading } = mode();
   for (const input of document.querySelectorAll('input[name="mode"]')) input.checked = input.value === settings.mode;
   $('st-songs').textContent = fmt(entries.length);
-  $('st-songs-label').textContent = `different ${many}`;
-  $('picker-label').textContent = label;
-  $('list-h').textContent = heading;
-  $('empty').textContent = `No ${many} played that often. Try a smaller number.`;
-  $('max-label').textContent = `${fmt(maxPlays)} plays`;
+  $('st-songs-label').textContent = modeText('different');
+  $('picker-label').textContent = modeText('label');
+  $('list-h').textContent = modeText('heading');
+  $('empty').textContent = modeText('empty');
+  $('max-label').textContent = t('scale.max', { n: fmt(maxPlays) });
   $('n').max = maxPlays;
   drawChart();
   renderN({ fromSlider: false });
@@ -166,18 +150,18 @@ function renderN({ fromSlider = false, pop = false } = {}) {
   if (document.activeElement !== input || fromSlider) input.value = n;
   fitN();
   if (pop) { input.classList.remove('pop'); void input.offsetWidth; input.classList.add('pop'); }
-  const t = tFromN(n);
-  if (!fromSlider) $('slider').value = Math.round(t * 1000);
-  $('chosen-rect').setAttribute('x', (t * 600).toFixed(1));
+  const at = tFromN(n);
+  if (!fromSlider) $('slider').value = Math.round(at * 1000);
+  $('chosen-rect').setAttribute('x', (at * 600).toFixed(1));
 
   const k = chosen();
   $('res-count').textContent = fmt(k);
-  $('res-word').textContent = k === 1 ? mode().one : mode().many;
+  $('res-word').textContent = modeCount('word', k);
   const hours = sumMs[k] / 3_600_000;
   const share = allPlays ? Math.round((sumPlays[k] / allPlays) * 100) : 0;
-  const adds = settings.mode === 'song' ? '' : `${count(queueEnd[k])} for the playlist · `;
+  const adds = settings.mode === 'song' ? '' : `${tn('result.adds', queueEnd[k])} · `;
   $('res-sub').textContent = k
-    ? `${adds}${hours >= 10 ? fmt(hours) : hours.toFixed(1)} hours of your listening · ${share}% of all your plays`
+    ? adds + t('result.sub', { hours: hours >= 10 ? fmt(hours) : num(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), share })
     : '';
   $('make').disabled = k === 0;
   $('copy').disabled = k === 0;
@@ -193,16 +177,16 @@ function renderList() {
   for (let i = 0; i < upTo; i++) rows.push(row(entries[i], i));
   list.replaceChildren(...rows);
   $('empty').hidden = k > 0;
-  $('list-note').textContent = k ? 'most played first' : '';
+  $('list-note').textContent = k ? t('list.note') : '';
   const more = $('more');
   more.hidden = k <= upTo;
-  more.textContent = `Show all ${count(k, mode())}`;
+  more.textContent = modeText('showAll', { n: fmt(k) });
 }
 
 function detail(entry) {
-  if (settings.mode === 'album') return `${entry.artist} · ${count(entry.songs.length)}`;
-  if (settings.mode === 'artist') return `${count(entry.songs.length)} · top song “${entry.songs[0].name}”`;
-  return entry.album ? `${entry.artist} · ${entry.album}` : entry.artist;
+  if (settings.mode === 'album') return `${entry.artist} · ${tn('songs', entry.songs.length)}`;
+  if (settings.mode === 'artist') return `${tn('songs', entry.songs.length)} · ${t('topSong', { name: shownName(entry.songs[0].name) })}`;
+  return entry.album ? `${shownName(entry.artist)} · ${entry.album}` : shownName(entry.artist);
 }
 
 function row(entry, i) {
@@ -217,14 +201,14 @@ function row(entry, i) {
   text.className = 'song-text';
   const name = document.createElement('span');
   name.className = 'song-name';
-  name.textContent = entry.name;
+  name.textContent = shownName(entry.name);
   const sub = document.createElement('span');
   sub.className = 'song-artist';
   sub.textContent = detail(entry);
   text.append(name, sub);
   const plays = document.createElement('span');
   plays.className = 'plays';
-  plays.innerHTML = `${fmt(entry.plays)} <small>${entry.plays === 1 ? 'play' : 'plays'}</small>`;
+  plays.innerHTML = `${fmt(entry.plays)} <small>${tn('row.plays', entry.plays)}</small>`;
   li.append(rank, text, plays);
   return li;
 }
@@ -253,16 +237,16 @@ async function load(files) {
   const error = $('read-error');
   error.hidden = true;
   status.hidden = false;
-  status.textContent = 'Opening…';
+  status.textContent = t('opening');
   $('drop').classList.add('busy');
   try {
-    const h = await readFiles(files, (name) => { status.textContent = `Counting plays in ${name}…`; });
+    const h = await readFiles(files, (name) => { status.textContent = t('counting', { name }); });
     await saveHistory(h);
     useHistory(h, { fresh: true });
     const rect = $('n').getBoundingClientRect();
     burst(rect.left + rect.width / 2, rect.top + rect.height / 2, COLORS);
   } catch (err) {
-    error.textContent = err.message || 'Something went wrong reading those files.';
+    error.textContent = err.message || t('read.failed');
     error.hidden = false;
   } finally {
     status.hidden = true;
@@ -300,7 +284,7 @@ addEventListener('drop', async (e) => {
   $('drop').classList.remove('over');
   const files = await filesFromDrop(e.dataTransfer);
   if (!$('start').hidden) load(files);
-  else if (files.length && confirm('Replace the history you have loaded with these files?')) { showStart(); load(files); }
+  else if (files.length && confirm(t('replace.ask'))) { showStart(); load(files); }
 });
 
 $('try-sample').addEventListener('click', () => useHistory(sampleHistory(), { fresh: true }));
@@ -325,9 +309,9 @@ $('copy').addEventListener('click', async () => {
   const links = songs.map((s) => `https://open.spotify.com/track/${s.uri.split(':').pop()}`).join('\n');
   try {
     await navigator.clipboard.writeText(links);
-    toast(`Copied ${fmt(songs.length)} song ${songs.length === 1 ? 'link' : 'links'}. In Spotify’s desktop app, open a playlist and paste.`);
+    toast(tn('copied', songs.length));
   } catch {
-    toast('Couldn’t reach the clipboard. Check this page’s permissions and try again.');
+    toast(t('copy.failed'));
   }
 });
 
@@ -335,7 +319,7 @@ $('copy').addEventListener('click', async () => {
 const dialog = $('make-dialog');
 const step = (name) => {
   dialog.dataset.step = name;
-  $('make-cancel').textContent = name === 'done' || name === 'demo' ? 'Close' : 'Cancel';
+  $('make-cancel').textContent = t(name === 'done' || name === 'demo' ? 'close' : 'cancel');
 };
 const RESUME = 'playlist:resume';
 
@@ -363,30 +347,29 @@ async function openMake() {
 function fillForm() {
   const n = currentN();
   const k = queueEnd[chosen()];
-  const order = settings.mode === 'song' ? 'most played first' : `most-played ${mode().one} first`;
   const capped = Math.min(k, spotify.MAX_PLAYLIST);
-  $('pl-name').value = mode().title(n);
-  $('pl-desc').value = `${mode().about(n)}. Made with mco.dev/playlist`;
+  $('pl-name').value = modeText('title', { n });
+  $('pl-desc').value = modeText('about', { n });
   $('pl-summary').textContent = k > capped
-    ? `Spotify playlists hold at most ${fmt(capped)} songs, so this will add the first ${fmt(capped)} of the ${fmt(k)}, ${order}.`
-    : `${count(k)}, ${order}.`;
-  $('account').textContent = 'Connected to Spotify ✓';
-  spotify.me().then((name) => { if (name) $('account').textContent = `Connected to Spotify as ${name} ✓`; });
+    ? modeText('capped', { max: fmt(capped), n: fmt(k) })
+    : modeCount('summary', k);
+  $('account').textContent = t('spotify.connected');
+  spotify.me().then((name) => { if (name) $('account').textContent = t('spotify.connectedAs', { name }); });
 }
 
 $('make').addEventListener('click', openMake);
 $('make-cancel').addEventListener('click', () => dialog.close());
 
 $('copy-redirect').addEventListener('click', async (e) => {
-  try { await navigator.clipboard.writeText(spotify.redirectUri()); e.target.textContent = 'Copied ✓'; } catch {}
-  setTimeout(() => { e.target.textContent = 'Copy'; }, 1800);
+  try { await navigator.clipboard.writeText(spotify.redirectUri()); e.target.textContent = t('copiedShort'); } catch {}
+  setTimeout(() => { e.target.textContent = t('copyShort'); }, 1800);
 });
 
 $('connect-go').addEventListener('click', async () => {
   const id = $('client-id').value.trim();
   const error = $('connect-error');
   if (!/^[0-9a-f]{32}$/i.test(id)) {
-    error.textContent = 'A Client ID is 32 letters and numbers. Copy it from your app’s page on the Spotify dashboard (not the Client secret).';
+    error.textContent = t('clientId.bad');
     error.hidden = false;
     return;
   }
@@ -399,28 +382,28 @@ $('make-go').addEventListener('click', async () => {
   const error = $('make-error');
   error.hidden = true;
   const uris = chosenSongs().slice(0, spotify.MAX_PLAYLIST).map((s) => s.uri);
-  const name = $('pl-name').value.trim() || mode().title(currentN());
+  const name = $('pl-name').value.trim() || modeText('title', { n: currentN() });
   step('working');
   $('work-progress').value = 0;
-  $('work-label').textContent = 'Creating your playlist…';
+  $('work-label').textContent = t('creating');
   try {
     const made = await spotify.createPlaylist(
       { name, description: $('pl-desc').value.trim(), isPublic: !$('pl-private').checked, uris },
       (added, total) => {
         $('work-progress').value = added / total;
-        $('work-label').textContent = `Adding songs… ${fmt(added)} of ${fmt(total)}`;
+        $('work-label').textContent = t('adding', { added: fmt(added), total: fmt(total) });
       },
     );
-    $('done-title').textContent = `“${name}” is in your Spotify!`;
-    $('done-sub').textContent = `${count(uris.length)} ${mode().done(currentN())}.`;
+    $('done-title').textContent = t('done.title', { name });
+    $('done-sub').textContent = modeCount('done', uris.length, { min: currentN() });
     $('open-playlist').href = made.url;
     step('done');
     burst(innerWidth / 2, innerHeight / 3, COLORS);
   } catch (err) {
     if (err instanceof spotify.AuthError) { openMake(); $('connect-error').textContent = err.message; $('connect-error').hidden = false; syncSpotify(); return; }
     error.textContent = err.partial
-      ? `Spotify stopped part-way: ${err.message}. The playlist exists with the first ${fmt(err.partial.added)} songs; delete it in Spotify before trying again.`
-      : `Spotify wouldn’t create the playlist: ${err.message}`;
+      ? t('make.partial', { why: err.message, n: fmt(err.partial.added) })
+      : t('make.failed', { why: err.message });
     error.hidden = false;
     step('form');
   }
@@ -430,22 +413,24 @@ $('make-go').addEventListener('click', async () => {
 function syncSpotify() {
   const on = spotify.hasSession();
   $('spotify-state').textContent = on
-    ? 'Connected. Your Client ID and sign-in are kept in this browser only.'
-    : 'Not connected. You’ll be walked through it when you make your first playlist.';
+    ? t('spotify.on')
+    : t('spotify.off');
   $('disconnect').hidden = !on;
 }
 
-$('settings-btn').addEventListener('click', () => {
+function syncSettings() {
   $('opt-full').checked = settings.full;
   $('opt-merge').checked = settings.merge;
   syncSpotify();
   const real = history && !history.meta.demo;
   $('data-state').textContent = real
-    ? `A tally of ${fmt(history.meta.plays)} plays from ${history.meta.files} ${history.meta.files === 1 ? 'file' : 'files'} is saved in this browser. The files themselves were never uploaded or kept.`
-    : 'No listening history is saved in this browser.';
+    ? tn('data.some', history.meta.files, { plays: fmt(history.meta.plays) })
+    : t('data.none');
   $('replace-history').hidden = !history;
-  $('settings').showModal();
-});
+}
+
+$('settings-btn').addEventListener('click', () => { syncSettings(); $('settings').showModal(); });
+languagePicker($('lang'), () => { syncSettings(); syncScheme(); if (history) renderAll(); });
 
 for (const key of ['full', 'merge']) {
   $(`opt-${key}`).addEventListener('change', (e) => {
@@ -460,13 +445,13 @@ for (const key of ['full', 'merge']) {
 $('disconnect').addEventListener('click', () => { spotify.signOut(); syncSpotify(); });
 $('replace-history').addEventListener('click', () => { $('settings').close(); history = null; showStart(); scrollTo({ top: 0 }); });
 $('forget').addEventListener('click', async () => {
-  if (!confirm('Erase your history tally, Client ID and Spotify sign-in from this browser?')) return;
+  if (!confirm(t('forget.ask'))) return;
   await forgetEverything();
   history = null;
   Object.assign(settings, DEFAULTS());
   $('settings').close();
   showStart();
-  toast('All gone. Nothing of yours is stored in this browser now.');
+  toast(t('forget.done'));
 });
 
 // ───────── Appearance ─────────
@@ -475,7 +460,7 @@ const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function syncScheme() {
   const value = ['light', 'dark'].includes(schemeMeta.content) ? schemeMeta.content : 'light dark';
   for (const input of document.querySelectorAll('input[name="scheme"]')) input.checked = input.value === value;
-  $('scheme-system').textContent = `System (${darkQuery.matches ? 'dark' : 'light'})`;
+  $('scheme-system').textContent = t(darkQuery.matches ? 'scheme.systemDark' : 'scheme.systemLight');
 }
 $('scheme').addEventListener('change', (e) => { schemeMeta.content = e.target.value; write(KEYS.scheme, e.target.value); syncScheme(); });
 darkQuery.addEventListener('change', syncScheme);
@@ -514,9 +499,9 @@ else showStart();
 const resume = sessionStorage.getItem(RESUME);
 sessionStorage.removeItem(RESUME);
 if (signedIn === 'signed-in') {
-  if (history && resume) openMake(); else toast('Connected to Spotify ✓');
+  if (history && resume) openMake(); else toast(t('spotify.connected'));
 } else if (signedIn === 'denied') {
-  toast('No problem, Spotify wasn’t connected.');
+  toast(t('spotify.denied'));
 } else if (signedIn instanceof Error) {
-  toast(`Spotify sign-in didn’t work: ${signedIn.message}`, 9000);
+  toast(t('spotify.signInFailed', { why: signedIn.message }), 9000);
 }
