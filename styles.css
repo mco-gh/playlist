@@ -61,6 +61,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em
 .heart { display: inline-block; filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff); margin-inline: 0.1em; }
 .credit a { color: inherit; font-weight: 800; text-decoration: none; }
 .credit a:hover { text-decoration: underline; }
+.credit-links { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
 .apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .header-actions { display: flex; gap: 0.45rem; }
