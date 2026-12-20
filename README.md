@@ -3,8 +3,8 @@
 Pick a number, N. Playlist reads your whole Spotify listening history and builds a
 playlist of every song you've played N times or more, most-played first.
 
-A fully static progressive web app: no server code, no build step, no accounts, no
-analytics. Live at https://mco.dev/playlist/ (add `?demo` to open it with made-up
+A fully static progressive web app: no server code, no build step, no
+accounts. Live at https://mco.dev/playlist/ (add `?demo` to open it with made-up
 sample data).
 
 ## How it works
@@ -34,6 +34,7 @@ sample data).
   No client secret is ever used.
 - The only network requests beyond loading the page go to `accounts.spotify.com` and
   `api.spotify.com`, and only once you connect / press "Create playlist".
+  The live site also counts visits with Plausible, which is told nothing about your music.
 - Settings → "Forget everything" erases all of it.
 
 ## Files
