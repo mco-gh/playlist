@@ -59,7 +59,7 @@ your Spotify app.
 ## Where it lives
 
 This repo is mounted in [mco-gh/mco.dev](https://github.com/mco-gh/mco.dev) (a Hugo
-site) as a git submodule at `static/playlist`, so **everything in this repo is public**
+site) as a git submodule at `apps/playlist`, so **everything in this repo is public**
 at `https://mco.dev/playlist/...`.
 
 Not affiliated with Spotify.
