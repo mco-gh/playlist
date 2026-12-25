@@ -9,7 +9,7 @@ test('plays can be counted by album or artist, each with its own number', async 
   await countBy(page, 'Albums');
   await expect(rows(page)).toHaveText([/Harbor.*Ana Lima · 2 songs.*9 plays/, /Roofs.*7 plays/, /Blue Door \(Single\).*2 plays/]);
   await howMany(page).fill('3');
-  expect(await names(page)).toEqual(['Harbor', 'Roofs']);
+  await expect.poll(() => names(page)).toEqual(['Harbor', 'Roofs']);
   await expect(page.getByText(/^4 songs for the playlist/)).toBeVisible();
   await countBy(page, 'Artists');
   await expect(rows(page)).toHaveText([/Ana Lima.*top song “Blue Door”.*11 plays/, /The Kites.*7 plays/]);

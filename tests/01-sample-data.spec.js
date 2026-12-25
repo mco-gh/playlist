@@ -21,8 +21,8 @@ test('the sample data shows how it works, up to making the playlist', async ({ p
   await button(page, 'One more play').click();
   await expect(howMany(page)).toHaveValue('61');
   await page.getByRole('slider', { name: 'Minimum number of plays' }).fill('1000'); // the most-played song's own number
-  expect(await songs()).toBeGreaterThanOrEqual(1);
-  expect(await songs()).toBeLessThan(5);
+  await expect.poll(() => songs()).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => songs()).toBeLessThan(5);
 
   await button(page, 'Make the playlist').click();
   await expect(page.getByText(/^These sample songs are made up/)).toBeVisible();

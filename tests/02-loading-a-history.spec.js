@@ -10,9 +10,9 @@ test('the ZIP Spotify emails is read and counted', async ({ page }) => {
   await expect(howMany(page)).toHaveValue('2');
   await expect(rows(page)).toHaveText([/Blue Door.*Ana Lima · Harbor.*7 plays/, /Night Bus.*The Kites · Roofs.*6 plays/, /Slow Train.*4 plays/]);
   await howMany(page).fill('6');
-  expect(await names(page)).toEqual(['Blue Door', 'Night Bus']);
+  await expect.poll(() => names(page)).toEqual(['Blue Door', 'Night Bus']);
   await button(page, 'One more play').click();
-  expect(await names(page)).toEqual(['Blue Door']);
+  await expect.poll(() => names(page)).toEqual(['Blue Door']);
 });
 
 test('the JSON files work without the ZIP, and count once if chosen twice', async ({ page }) => {

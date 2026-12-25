@@ -9,5 +9,5 @@ test('song links can be copied without signing in', async ({ page }) => {
   await button(page, 'Copy song links').click();
   await expect(page.getByText(/^Copied 2 song links\./)).toBeVisible();
   // The version of Blue Door that was played most.
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://open.spotify.com/track/blueAlbum\nhttps://open.spotify.com/track/night');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('https://open.spotify.com/track/blueAlbum\nhttps://open.spotify.com/track/night');
 });
