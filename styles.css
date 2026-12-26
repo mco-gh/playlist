@@ -4,7 +4,7 @@
   --pink: #ff3d8b; --orange: #ff8a3d; --yellow: #ffd23f; --teal: #17c3b2; --blue: #3d9bff; --violet: #7b5cff;
   --bg: light-dark(#fff4ec, #17102a);
   --ink: light-dark(#2a1533, #f6eefc);
-  --muted: light-dark(#7a6382, #b3a2c4);
+  --muted: light-dark(#745d7c, #b3a2c4);
   --card: light-dark(rgb(255 255 255 / 0.72), rgb(46 32 74 / 0.66));
   --card-solid: light-dark(#fff, #2b1f47);
   --border: light-dark(rgb(42 21 51 / 0.1), rgb(255 255 255 / 0.12));
@@ -62,7 +62,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em
 .credit a { color: inherit; font-weight: 800; text-decoration: none; }
 .credit a:hover { text-decoration: underline; }
 .credit-links { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
-.apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
+.apps-link { display: flex; align-items: center; min-block-size: 24px; inline-size: fit-content; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .header-actions { display: flex; gap: 0.45rem; }
 .icon-btn {
